@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+    <meta charset="UFT-8">
+    <title>Cloth Inventory</title>
+    <style>
+        body {font-family: sans-serif; padding: 20px;}
+        .container { max-width: 400px; margin: auto; padding: 20px; border: 1px solid #ddd; border-radius: 10px; box-shadow: 2px 2px 10px #eee;}
+        input { display: block; width:100%; margin-bottom: 10px; padding: 8px;}
+    </style>
+    </head>
+    <body>
+        <div class="container">
+            <h2>Add Inventory Item</h2>
+            <input type="text" id="itemName" placeholder="Item Name">
+            <input type="number" id="itemQuantity" placeholder="Quantity">
+            <input type="number" id="itemPrice" placeholder="Price">
+            <button onclick="addItem()">Add Item</button>
+            <ul id="itemList"></ul>
+        </div>
+
+        <script>
+            async function addItem() {
+                const name = document .getElementById('itemName').value;
+                const quantity = parseInt(document.getElementById('itemQuantity').value);
+                const price = parseFloat(document.getElementById('itemPrice').value);
+
+                const response = await fecth('http://127.0.0.1:8000/items', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'applicaton/json'},
+                    body: JSON.stringify ({  item_name: name, quantity: quantity, price: price  })
+                });
+
+                if (response.ok) {
+                    alert("Item added!");
+                    loadItems();
+                }
+            }
+
+            async function loadItems() {
+                const response = await fetch('http://127.0.0.1:8000/items');
+                const data = await response.json();
+                const list = document.getElementById('itemList');
+                list.innerHTML = '';
+                data.directory.forEach(item => {
+                    list.innerHTML += `<li>${item.name} - Qty: ${item.quantity} - $${item.price}</li>`;
+                });
+            }
+            loadItems();
+        </script>
+    </body>
+</html>
